@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sharpshooter Letter</title>
+
+<style>
+
+/* LOCAL FONT */
+@font-face{
+    font-family:'SaintOmbre';
+    src:url('La Monarchie de Saint Ombre.ttf') format('truetype');
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    cursor:crosshair;
+}
+
+body{
+    background:black;
+    overflow:hidden;
+    min-height:100vh;
+    font-family:Arial, sans-serif;
+    color:white;
+}
+
+/* RAIN CONTAINER */
+
+#rain-container{
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    z-index:15;
+    pointer-events:auto;
+}
+
+/* FALLING W */
+
+.w-letter{
+    position:absolute;
+    top:-50px;
+    color:yellow;
+    font-size:34px;
+    font-weight:bold;
+    user-select:none;
+    pointer-events:auto;
+    z-index:20;
+    animation:fall linear forwards;
+}
+
+@keyframes fall{
+    to{
+        transform:translateY(120vh);
+    }
+}
+
+/* SHOOT EFFECT */
+
+.hit-effect{
+    position:fixed;
+    color:#ffd84d;
+    font-size:52px;
+    font-weight:bold;
+    pointer-events:none;
+    z-index:200;
+
+    animation:hitPop 0.5s ease-out forwards;
+
+    text-shadow:
+        0 0 10px #ffd84d,
+        0 0 25px #ffd84d;
+}
+
+@keyframes hitPop{
+
+    0%{
+        transform:translate(-50%, -50%) scale(0.3);
+        opacity:1;
+    }
+
+    50%{
+        transform:translate(-50%, -50%) scale(1.5);
+        opacity:1;
+    }
+
+    100%{
+        transform:translate(-50%, -50%) scale(2.4);
+        opacity:0;
+    }
+}
+
+/* INSTRUCTION */
+
+#instruction{
+    position:fixed;
+    top:30px;
+    width:100%;
+    text-align:center;
+    font-size:22px;
+    z-index:30;
+    pointer-events:none;
+}
+
+/* NOTIFICATION */
+
+#notification{
+    position:fixed;
+
+    top:50%;
+    left:50%;
+
+    transform:translate(-50%, -50%);
+
+    color:#fff7d1;
+    background:rgba(0,0,0,0.88);
+
+    padding:28px 45px;
+
+    border-radius:20px;
+
+    font-size:42px;
+    font-weight:bold;
+
+    display:none;
+
+    z-index:100;
+
+    border:4px solid #ffd84d;
+
+    box-shadow:
+        0 0 15px #ffd84d,
+        0 0 35px #ffd84d,
+        0 0 60px rgba(255,216,77,0.7);
+
+    text-align:center;
+
+    animation:notificationPop 0.5s ease;
+}
+
+@keyframes notificationPop{
+
+    from{
+        opacity:0;
+        transform:translate(-50%, -50%) scale(0.7);
+    }
+
+    to{
+        opacity:1;
+        transform:translate(-50%, -50%) scale(1);
+    }
+}
+
+/* GAME AREA */
+
+#game-area{
+    position:relative;
+    z-index:1;
+
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    pointer-events:none;
+}
+
+/* ENVELOPE */
+
+#envelope{
+    width:330px;
+    height:215px;
+
+    background:#f5d28a;
+
+    border-radius:10px;
+
+    position:relative;
+
+    display:none;
+
+    justify-content:center;
+    align-items:center;
+
+    text-align:center;
+
+    color:#3b2500;
+
+    font-weight:bold;
+    font-size:20px;
+
+    padding:25px;
+
+    overflow:hidden;
+
+    z-index:50;
+
+    pointer-events:auto;
+
+    animation:popIn 0.7s ease forwards;
+
+    box-shadow:
+        0 0 20px rgba(255,255,255,0.15),
+        0 0 40px rgba(255,216,77,0.2);
+}
+
+#envelope span{
+    z-index:4;
+}
+
+#envelope::before{
+    content:"";
+
+    position:absolute;
+
+    top:0;
+    left:0;
+
+    border-left:165px solid transparent;
+    border-right:165px solid transparent;
+    border-top:110px solid #e7b95f;
+
+    transform-origin:top;
+
+    z-index:3;
+
+    transition:transform 1s ease;
+}
+
+#envelope::after{
+    content:"";
+
+    position:absolute;
+
+    bottom:0;
+    left:0;
+
+    border-left:165px solid transparent;
+    border-right:165px solid transparent;
+    border-bottom:110px solid #dca84c;
+
+    z-index:2;
+}
+
+#envelope.open::before{
+    transform:rotateX(180deg);
+}
+
+/* PAPER PREVIEW */
+
+#paper-preview{
+    position:absolute;
+
+    width:82%;
+    height:75%;
+
+    background:#fff4cf;
+
+    bottom:-120px;
+
+    border-radius:8px;
+
+    z-index:1;
+
+    transition:bottom 1s ease 0.35s;
+}
+
+#envelope.open #paper-preview{
+    bottom:55px;
+}
+
+#envelope.open span{
+    opacity:0;
+}
+
+@keyframes popIn{
+
+    from{
+        transform:scale(0.5);
+        opacity:0;
+    }
+
+    to{
+        transform:scale(1);
+        opacity:1;
+    }
+}
+
+/* LETTER WRAPPER */
+
+#letter-wrapper{
+    display:none;
+
+    position:fixed;
+    inset:0;
+
+    z-index:150;
+
+    justify-content:center;
+    align-items:center;
+
+    padding:30px;
+
+    background:rgba(0,0,0,0.88);
+}
+
+/* LETTER */
+
+#letter-paper{
+    width:min(90vw, 650px);
+    height:min(80vh, 700px);
+
+    background:#fff4cf;
+
+    color:#2b1b00;
+
+    border-radius:18px;
+
+    padding:35px;
+
+    overflow-y:auto;
+
+    font-size:30px;
+    line-height:1.7;
+
+    scroll-behavior:smooth;
+
+    font-family:'SaintOmbre', cursive;
+
+    box-shadow:
+        0 0 30px rgba(255,255,255,0.2),
+        0 0 50px rgba(255,216,77,0.1);
+
+    animation:paperOpen 1s ease forwards;
+}
+
+@keyframes paperOpen{
+
+    from{
+        transform:scaleY(0.05) scaleX(0.8);
+        opacity:0;
+    }
+
+    to{
+        transform:scaleY(1) scaleX(1);
+        opacity:1;
+    }
+}
+
+#typed-text{
+    white-space:pre-wrap;
+}
+
+/* CURSOR */
+
+.cursor{
+    display:inline-block;
+
+    width:2px;
+    height:34px;
+
+    background:#2b1b00;
+
+    vertical-align:middle;
+
+    animation:blink 0.8s infinite;
+}
+
+@keyframes blink{
+    50%{
+        opacity:0;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- RAIN -->
+<div id="rain-container"></div>
+
+<!-- INSTRUCTION -->
+<div id="instruction">
+    Shoot one of the falling Ws! 🤍
+</div>
+
+<!-- NOTIFICATION -->
+<div id="notification">
+    Good job my beautiful sharpshooter!
+</div>
+
+<!-- GAME AREA -->
+<div id="game-area">
+
+    <!-- ENVELOPE -->
+    <div id="envelope">
+
+        <div id="paper-preview"></div>
+
+        <span>
+            Click me to open today's letter.
+        </span>
+
+    </div>
+
+</div>
+
+<!-- LETTER -->
+<div id="letter-wrapper">
+
+    <div id="letter-paper">
+
+        <span id="typed-text"></span>
+        <span class="cursor"></span>
+
+    </div>
+
+</div>
+
+<script>
+
+const rainContainer = document.getElementById("rain-container");
+const instruction = document.getElementById("instruction");
+const notification = document.getElementById("notification");
+const envelope = document.getElementById("envelope");
+const letterWrapper = document.getElementById("letter-wrapper");
+const letterPaper = document.getElementById("letter-paper");
+const typedText = document.getElementById("typed-text");
+
+let gameDone = false;
+let index = 0;
+
+/* YOUTUBE LINK */
+const youtubeLink = "https://www.youtube.com/watch?v=uPD0QOGTmMI";
+
+/* LETTER */
+const letterMessage = `My Dearest Czin,
+
+It’s been 10 months since we first met, and honestly, it’s been a rollercoaster ride. A mix of highs and lows. But even through the difficult moments, I would never hesitate to ride that rollercoaster all over again if it means I get to be with you through every second of it.
+
+Lately, I’ve realized that I haven’t been as helpful as I could’ve been when it comes to your healing journey, and I truly want to do better. Maybe I’ve improved a little, but I know I still have a lot more to learn and give. I want to become someone who helps you heal fully, not someone who unintentionally adds to your pain. I never want unresolved hurt to grow into resentment between us.
+
+Please know that I will always be here for you.
+
+I’m also sorry for offending you last night. What I said came purely from a place of worry and care. I never meant to make you feel like I don’t trust you or that I believe you’d do something wrong if you were ever in that kind of situation. That was never my intention.
+
+Always,
+Mac`;
+
+/* CREATE W */
+
+function createW(){
+
+    if(gameDone) return;
+
+    const w = document.createElement("div");
+
+    w.classList.add("w-letter");
+
+    w.textContent = "W";
+
+    w.style.left = Math.random() * 95 + "vw";
+
+    w.style.fontSize = Math.random() * 22 + 28 + "px";
+
+    /* SLOWER RAIN */
+    w.style.animationDuration = Math.random() * 1.5 + 1.6 + "s";
+
+    w.addEventListener("click", function(event){
+
+        event.stopPropagation();
+
+        shootW(w, event.clientX, event.clientY);
+
+    });
+
+    w.addEventListener("touchstart", function(event){
+
+        event.preventDefault();
+
+        const touch = event.touches[0];
+
+        shootW(w, touch.clientX, touch.clientY);
+
+    });
+
+    rainContainer.appendChild(w);
+
+    setTimeout(() => {
+
+        w.remove();
+
+    }, 3500);
+}
+
+/* SHOOT */
+
+function shootW(w, x, y){
+
+    if(gameDone) return;
+
+    gameDone = true;
+
+    createHitEffect(x, y);
+
+    w.remove();
+
+    instruction.style.display = "none";
+
+    rainContainer.innerHTML = "";
+    rainContainer.style.display = "none";
+
+    notification.style.display = "block";
+
+    setTimeout(() => {
+
+        notification.style.display = "none";
+
+        envelope.style.display = "flex";
+
+    }, 2200);
+}
+
+/* HIT EFFECT */
+
+function createHitEffect(x, y){
+
+    const hit = document.createElement("div");
+
+    hit.classList.add("hit-effect");
+
+    hit.textContent = "✦";
+
+    hit.style.left = x + "px";
+
+    hit.style.top = y + "px";
+
+    document.body.appendChild(hit);
+
+    setTimeout(() => {
+
+        hit.remove();
+
+    }, 600);
+}
+
+/* START RAIN */
+
+setInterval(createW, 130);
+
+/* OPEN ENVELOPE */
+
+envelope.addEventListener("click", () => {
+
+    envelope.classList.add("open");
+
+    setTimeout(() => {
+
+        envelope.style.display = "none";
+
+        letterWrapper.style.display = "flex";
+
+        typeLetter();
+
+    }, 1400);
+
+});
+
+/* TYPEWRITER */
+
+function typeLetter(){
+
+    if(index < letterMessage.length){
+
+        const speed =
+            letterMessage.charAt(index) === "\n"
+            ? 5
+            : 30;
+
+        typedText.textContent += letterMessage.charAt(index);
+
+        index++;
+
+        letterPaper.scrollTop = letterPaper.scrollHeight;
+
+        setTimeout(typeLetter, speed);
+    }
+
+    else{
+
+        setTimeout(() => {
+
+            window.open(youtubeLink, "_blank");
+
+        }, 15000);
+    }
+}
+
+</script>
+
+</body>
+</html>
